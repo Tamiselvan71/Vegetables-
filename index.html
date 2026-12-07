@@ -1,1 +1,598 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b7dc27">
+<title>SMT VEGETABLES & FRUITS</title>
+<style>
+:root{--g:#b7dc27;--dark:#27320c;--line:#dce3c7;--bg:#f5f7ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--g);padding:13px;display:flex;align-items:center;gap:12px}
+.logo{width:55px;height:55px;background:#111;color:var(--g);border-radius:8px;display:grid;place-items:center;font-size:24px;font-weight:900;letter-spacing:-2px}
+.brand{font-weight:900;font-size:18px}
+.sub{font-size:11px;letter-spacing:2px;margin-top:4px}
+nav{display:flex;overflow:auto;background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{border:0;background:white;color:#555;padding:14px;white-space:nowrap;font-weight:bold}
+nav button.active{border-bottom:3px solid #718d0b;color:#222}
+main{max-width:1000px;margin:auto;padding:12px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:13px}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:15px 0 9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.full{grid-column:1/-1}
+label{font-size:12px;font-weight:bold;color:#555;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5b5;border-radius:7px;font-size:14px;background:white}
+button{border:0;border-radius:8px;padding:11px 14px;background:#29350e;color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#edf2df;color:#29350e}
+.danger{background:#a52c2c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{padding:12px;background:#f6f9eb;border:1px solid var(--line);border-radius:8px}
+.stat small{color:#66704f}.stat b{display:block;font-size:19px;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #d8dfc5;padding:7px;text-align:left}
+th{background:#edf2dc}
+.tablewrap{overflow:auto}
+.itemtable{min-width:570px}
+.itemtable input{padding:7px;font-size:12px}
+.list{padding:10px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.note{font-size:12px;color:#777;line-height:1.5}
+.bill{background:white;border:1px solid #b9c39c;border-radius:8px;overflow:hidden}
+.billhead{background:var(--g);padding:14px;text-align:center;color:#111}
+.billtop{display:flex;justify-content:space-between;font-size:10px;font-weight:bold}
+.billlogo{background:#111;color:var(--g);width:43px;height:38px;display:grid;place-items:center;font-size:20px;font-weight:900;border-radius:5px;margin:auto}
+.billhead h2{font-size:19px;margin:8px 0 3px}
+.billhead p{font-size:11px;margin:3px}
+.billmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f1f5e4;padding:9px;font-size:12px}
+.billbuyer{padding:10px;border-bottom:1px solid #ddd;font-size:12px}
+.billtable{min-width:0}
+.billtable th,.billtable td{padding:7px 5px}
+.totals{width:100%;max-width:350px;margin-left:auto;padding:10px}
+.tr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:12px}
+.final{background:#eaf0d1;padding:9px;margin:5px -9px;font-weight:900;font-size:14px}
+.empty{text-align:center;color:#888;padding:20px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.grid.three{grid-template-columns:repeat(3,1fr)}}
+@media print{
+ @page{size:A4;margin:9mm}
+ body{background:white}
+ header,nav,.no-print,main>.panel:not(#billing){display:none!important}
+ main{padding:0;margin:0}
+ #billing{display:block!important}
+ #billing>.card:first-child{display:none!important}
+ #billing>.card:last-child{border:0;padding:0;margin:0}
+ .bill{border:1px solid #aaa;break-inside:avoid}
+ .billhead{background:#b7dc27!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ th,.final{background:#edf2dc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SMT</div>
+ <div>
+  <div class="brand">SMT VEGETABLES & FRUITS</div>
+  <div class="sub">ORDERS & EXPORT</div>
+ </div>
+</header>
+
+<nav>
+ <button class="active" data-tab="dashboard">Dashboard</button>
+ <button data-tab="customers">Customers</button>
+ <button data-tab="billing">Sales Bill</button>
+ <button data-tab="history">History</button>
+ <button data-tab="settings">Settings / Backup</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="panel active">
+ <div class="card">
+  <h2>Business Dashboard</h2>
+  <div class="stats">
+   <div class="stat"><small>Customers</small><b id="sCustomers">0</b></div>
+   <div class="stat"><small>Total Bills</small><b id="sBills">0</b></div>
+   <div class="stat"><small>Total Sales</small><b id="sSales">₹0</b></div>
+   <div class="stat"><small>Outstanding</small><b id="sDue">₹0</b></div>
+  </div>
+  <div class="actions">
+   <button onclick="tab('billing')">+ New Bill</button>
+   <button class="secondary" onclick="tab('customers')">+ Add Customer</button>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Recent Bills</h3>
+  <div id="recent"></div>
+ </div>
+</section>
+
+<section id="customers" class="panel">
+ <div class="card">
+  <h2 id="customerTitle">Add Customer</h2>
+  <div class="grid">
+   <div><label>Shop Name</label><input id="cShop"></div>
+   <div><label>Customer Name *</label><input id="cName"></div>
+   <div><label>Phone</label><input id="cPhone"></div>
+   <div><label>Address</label><input id="cAddress"></div>
+   <div class="full"><label>Opening Balance ₹</label><input id="cOpening" type="number" value="0"></div>
+  </div>
+  <input type="hidden" id="cId">
+  <div class="actions">
+   <button onclick="saveCustomer()">Save Customer</button>
+   <button class="secondary" onclick="clearCustomer()">Clear</button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Customer List</h2>
+  <input id="cSearch" placeholder="Search customer..." oninput="renderCustomers()">
+  <div id="customerList"></div>
+ </div>
+</section>
+
+<section id="billing" class="panel">
+ <div class="card no-print">
+  <h2>Create Sales Bill</h2>
+  <div class="grid three">
+   <div class="full">
+    <label>Bill To - Customer</label>
+    <select id="billCustomer" onchange="updatePrevious()">
+     <option value="">Select Customer</option>
+    </select>
+   </div>
+   <div><label>Bill Date</label><input id="billDate" type="date"></div>
+   <div><label>Bill ID</label><input id="billNo"></div>
+   <div><label>Lot / SL</label><input id="billLot" placeholder="-"></div>
+  </div>
+
+  <h3>Vegetable Particulars</h3>
+  <div class="tablewrap">
+   <table class="itemtable">
+    <thead>
+     <tr>
+      <th>#</th><th>Particulars</th><th>Qty / Details</th>
+      <th>Rate ₹</th><th>Total ₹</th><th></th>
+     </tr>
+    </thead>
+    <tbody id="items"></tbody>
+   </table>
+  </div>
+  <div class="actions">
+   <button class="secondary" onclick="addItem()">+ Add Item</button>
+  </div>
+
+  <h3>Additional Charges & Payment</h3>
+  <div class="grid three">
+   <div><label>MT Bags ₹</label><input id="mt" type="number" value="0" oninput="calculate()"></div>
+   <div><label>Veg Coolie ₹</label><input id="coolie" type="number" value="0" oninput="calculate()"></div>
+   <div><label>Other Charges ₹</label><input id="other" type="number" value="0" oninput="calculate()"></div>
+   <div><label>Previous Balance ₹</label><input id="previous" type="number" readonly></div>
+   <div><label>Cash Received ₹</label><input id="received" type="number" value="0" oninput="calculate()"></div>
+   <div><label>Payment Mode</label>
+    <select id="mode">
+     <option>Cash</option><option>UPI</option><option>Bank</option><option>Other</option><option>Credit</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;background:#f7f9ef">
+   <div class="tr"><span>Gross Total</span><b id="gross">₹0.00</b></div>
+   <div class="tr"><span>Additional Charges</span><b id="charges">₹0.00</b></div>
+   <div class="tr"><span>Total Bill Amount</span><b id="billTotal">₹0.00</b></div>
+   <div class="tr"><span>Previous Outstanding</span><b id="prevText">₹0.00</b></div>
+   <div class="tr"><span>Final Ledger Balance</span><b id="ledger">₹0.00</b></div>
+   <div class="tr"><span>Cash Received</span><b id="receivedText">₹0.00</b></div>
+   <div class="tr final"><span>FINAL OUTSTANDING BALANCE</span><b id="final">₹0.00</b></div>
+  </div>
+  <div class="actions">
+   <button onclick="saveBill()">Save Bill</button>
+   <button class="secondary" onclick="resetBill()">Clear Bill</button>
+  </div>
+  <p class="note">Final balance = Previous balance + Current bill − Cash received.</p>
+ </div>
+
+ <div class="card">
+  <h2>Invoice Preview</h2>
+  <div id="preview" class="bill">
+   <div class="empty">Select customer and add items to preview.</div>
+  </div>
+  <div class="actions no-print">
+   <button onclick="printBill()">Print / Save PDF</button>
+   <button class="secondary" onclick="shareBill()">Share Bill</button>
+  </div>
+ </div>
+</section>
+
+<section id="history" class="panel">
+ <div class="card">
+  <h2>Bill History</h2>
+  <input id="hSearch" placeholder="Search bill or customer..." oninput="renderHistory()">
+  <div id="historyList"></div>
+ </div>
+ <div class="card">
+  <h2>Customer Receipt Entry</h2>
+  <div class="grid">
+   <div class="full"><label>Customer</label><select id="rCustomer"></select></div>
+   <div><label>Date</label><input id="rDate" type="date"></div>
+   <div><label>Amount ₹</label><input id="rAmount" type="number"></div>
+   <div><label>Mode</label><select id="rMode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Other</option></select></div>
+   <div><label>Note</label><input id="rNote"></div>
+  </div>
+  <div class="actions"><button onclick="saveReceipt()">Save Receipt</button></div>
+  <div id="receipts"></div>
+ </div>
+</section>
+
+<section id="settings" class="panel">
+ <div class="card">
+  <h2>Company Details</h2>
+  <div class="grid">
+   <div class="full"><label>Company Name</label><input id="company"></div>
+   <div class="full"><label>Subtitle</label><input id="subtitle"></div>
+   <div><label>Proprietor</label><input id="owner"></div>
+   <div><label>Phone</label><input id="phone"></div>
+   <div class="full"><label>Address</label><textarea id="address" rows="2"></textarea></div>
+   <div><label>Shop Number</label><input id="shop"></div>
+   <div><label>Logo Image (optional)</label><input type="file" id="logoFile" accept="image/*"></div>
+  </div>
+  <div class="actions">
+   <button onclick="saveSettings()">Save Details</button>
+   <button class="secondary" onclick="removeLogo()">Remove Uploaded Logo</button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Backup & Restore</h2>
+  <p class="note">Your data is stored in this browser on this device. Download backups regularly. For use across multiple devices, cloud sync needs to be configured separately.</p>
+  <div class="actions">
+   <button onclick="backup()">Download Backup</button>
+   <button class="secondary" onclick="document.getElementById('restore').click()">Restore Backup</button>
+   <input id="restore" type="file" accept=".json" hidden onchange="restore(event)">
+  </div>
+ </div>
+ <div class="card">
+  <h2>Danger Zone</h2>
+  <button class="danger" onclick="deleteAll()">Delete All Data</button>
+ </div>
+</section>
+
+</main>
+
+<script>
+const KEY='SMT_VEGETABLES_FRUITS_V1';
+const $=id=>document.getElementById(id);
+
+function fresh(){
+ return {
+  customers:[],bills:[],receipts:[],next:8239,
+  settings:{
+   company:'SMT VEGETABLES & FRUITS',
+   subtitle:'ORDERS & EXPORT',
+   owner:'SHEIK & TARIQ',
+   phone:'8012878086 | 9626297335',
+   address:'APMC YARD, BYE-PASS ROAD, KOLAR, PINCODE-563101, KARNATAKA',
+   shop:'9',logo:''
+  }
+ };
+}
+let db;
+try{db={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}
+catch(e){db=fresh()}
+let savedBill=null;
+
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}
+ catch(e){alert('Storage full. Download backup and reduce uploaded logo size.')}
+ renderAll();
+}
+function money(n){
+ return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function dateFormat(s){
+ if(!s)return '';
+ return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+}
+function tab(id){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+ if(id==='billing')refreshCustomers();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+function balance(id){
+ const c=db.customers.find(x=>x.id===id);
+ if(!c)return 0;
+ const bills=db.bills.filter(b=>b.customerId===id).reduce((s,b)=>s+Number(b.total)-Number(b.received),0);
+ const receipts=db.receipts.filter(r=>r.customerId===id).reduce((s,r)=>s+Number(r.amount),0);
+ return Number(c.opening||0)+bills-receipts;
+}
+
+function saveCustomer(){
+ const name=$('cName').value.trim();
+ if(!name)return alert('Enter customer name');
+ const id=$('cId').value||'C'+Date.now();
+ const data={
+  id,shop:$('cShop').value.trim(),name,
+  phone:$('cPhone').value.trim(),
+  address:$('cAddress').value.trim(),
+  opening:Number($('cOpening').value||0)
+ };
+ const old=db.customers.find(c=>c.id===id);
+ if(old)Object.assign(old,data);else db.customers.push(data);
+ clearCustomer();persist();alert('Customer saved');
+}
+function clearCustomer(){
+ ['cShop','cName','cPhone','cAddress','cId'].forEach(x=>$(x).value='');
+ $('cOpening').value=0;$('customerTitle').textContent='Add Customer';
+}
+function editCustomer(id){
+ const c=db.customers.find(x=>x.id===id);if(!c)return;
+ $('cId').value=id;$('cShop').value=c.shop;$('cName').value=c.name;
+ $('cPhone').value=c.phone;$('cAddress').value=c.address;$('cOpening').value=c.opening;
+ $('customerTitle').textContent='Edit Customer';tab('customers');
+}
+function deleteCustomer(id){
+ if(!confirm('Delete this customer?'))return;
+ db.customers=db.customers.filter(c=>c.id!==id);persist();
+}
+function renderCustomers(){
+ const q=$('cSearch').value.toLowerCase();
+ const a=db.customers.filter(c=>(c.name+' '+c.shop+' '+c.phone).toLowerCase().includes(q));
+ $('customerList').innerHTML=a.length?a.map(c=>`
+ <div class="list">
+  <div><b>${esc(c.shop||c.name)}</b><div class="note">${esc(c.name)} · ${esc(c.phone)}</div>
+  <div class="note">Balance: <b>${money(balance(c.id))}</b></div></div>
+  <div class="actions"><button class="secondary" onclick="editCustomer('${c.id}')">Edit</button>
+  <button class="danger" onclick="deleteCustomer('${c.id}')">Delete</button></div>
+ </div>`).join(''):'<div class="empty">No customers found</div>';
+}
+function refreshCustomers(){
+ const options='<option value="">Select Customer</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.shop||c.name)} - ${esc(c.name)}</option>`).join('');
+ $('billCustomer').innerHTML=options;
+ $('rCustomer').innerHTML=options;
+}
+function updatePrevious(){
+ const c=db.customers.find(x=>x.id===$('billCustomer').value);
+ $('previous').value=c?balance(c.id):0;
+ calculate();
+}
+function addItem(name='',qty='',rate='',details=''){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`
+ <td class="rowno"></td>
+ <td><input class="iname" placeholder="Vegetable name" value="${esc(name)}"></td>
+ <td><input class="iqty" placeholder="10 BG / 32 KGS" value="${esc(qty)}"></td>
+ <td><input class="irate" type="number" step=".01" placeholder="Rate" value="${rate}"></td>
+ <td class="itotal">₹0.00</td>
+ <td><button class="danger" onclick="this.closest('tr').remove();calculate()">×</button></td>`;
+ tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',calculate));
+ $('items').appendChild(tr);calculate();
+}
+function getItems(){
+ return [...$('items').querySelectorAll('tr')].map(tr=>{
+  const name=tr.querySelector('.iname').value.trim();
+  const qty=tr.querySelector('.iqty').value.trim();
+  const rate=Number(tr.querySelector('.irate').value||0);
+  const total=Number((qty.match(/^\d+(?:\.\d+)?/)||[0])[0])*rate;
+  return {name,qty,rate,total};
+ }).filter(x=>x.name||x.qty||x.rate);
+}
+function totals(){
+ const gross=getItems().reduce((s,x)=>s+x.total,0);
+ const charges=Number($('mt').value||0)+Number($('coolie').value||0)+Number($('other').value||0);
+ const total=gross+charges;
+ const prev=Number($('previous').value||0);
+ const received=Number($('received').value||0);
+ return {gross,charges,total,prev,ledger:prev+total,received,final:prev+total-received};
+}
+function calculate(){
+ let rows=[...$('items').querySelectorAll('tr')];
+ rows.forEach((tr,i)=>{
+  tr.querySelector('.rowno').textContent=i+1;
+  const qty=Number((tr.querySelector('.iqty').value.match(/^\d+(?:\.\d+)?/)||[0])[0]);
+  const rate=Number(tr.querySelector('.irate').value||0);
+  tr.querySelector('.itotal').textContent=money(qty*rate);
+ });
+ const t=totals();
+ $('gross').textContent=money(t.gross);$('charges').textContent=money(t.charges);
+ $('billTotal').textContent=money(t.total);$('prevText').textContent=money(t.prev);
+ $('ledger').textContent=money(t.ledger);$('receivedText').textContent=money(t.received);
+ $('final').textContent=money(t.final);
+ renderPreview();
+}
+function currentData(){
+ const c=db.customers.find(x=>x.id===$('billCustomer').value);
+ return {
+  customer:c,items:getItems(),date:$('billDate').value,
+  no:$('billNo').value,lot:$('billLot').value,
+  mode:$('mode').value, ...totals()
+ };
+}
+function renderPreview(data=currentData()){
+ if(!data.customer){
+  $('preview').innerHTML='<div class="empty">Select customer and add items to preview.</div>';return;
+ }
+ const s=db.settings;
+ const items=data.items.map((x,i)=>`
+ <tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.qty)}</td>
+ <td>${money(x.rate)}</td><td>${money(x.total)}</td></tr>`).join('');
+ const logo=s.logo?`<img src="${s.logo}" style="width:42px;height:38px;object-fit:contain">`:'SMT';
+ $('preview').innerHTML=`
+ <div class="billhead">
+  <div class="billtop"><span>PROPRIETOR: ${esc(s.owner)}</span><span>INVOICE</span><span>PHONE: ${esc(s.phone)}</span></div>
+  <div class="billlogo">${logo}</div>
+  <h2>${esc(s.company)}</h2><p>${esc(s.subtitle)}</p>
+  <p>${esc(s.address)}</p><p>SHOP NO: ${esc(s.shop)}</p>
+ </div>
+ <div class="billmeta"><b>BILL ID: ${esc(data.no)}</b><b>${dateFormat(data.date)}</b></div>
+ <div class="billbuyer"><b>BILL TO:</b><br>
+ ${esc(data.customer.shop||data.customer.name)} - ${esc(data.customer.name)}
+ <br>${esc(data.customer.phone)} ${esc(data.customer.address)}</div>
+ <table class="billtable">
+  <thead><tr><th>#</th><th>PARTICULARS</th><th>QTY.</th><th>RATE (₹)</th><th>TOTAL (₹)</th></tr></thead>
+  <tbody>${items||'<tr><td colspan="5">No items</td></tr>'}</tbody>
+ </table>
+ <div style="padding:8px;text-align:right;font-size:12px"><b>GROSS TOTAL: ${money(data.gross)}</b></div>
+ <div class="totals">
+  <div class="tr"><span>MT BAGS:</span><b>+ ${money(Number($('mt').value||0))}</b></div>
+  <div class="tr"><span>VEG COOLIE:</span><b>+ ${money(Number($('coolie').value||0))}</b></div>
+  <div class="tr"><span>OTHER CHARGES:</span><b>+ ${money(Number($('other').value||0))}</b></div>
+  <div class="tr"><span>TOTAL BILL AMOUNT:</span><b>${money(data.total)}</b></div>
+  <div class="tr"><span>PREVIOUS OUTSTANDING:</span><b>${money(data.prev)}</b></div>
+  <div class="tr"><span>FINAL LEDGER BALANCE:</span><b>${money(data.ledger)}</b></div>
+  <div class="tr"><span>CASH RECEIVED (${esc(data.mode)}):</span><b>- ${money(data.received)}</b></div>
+  <div class="tr final"><span>FINAL OUTSTANDING BALANCE:</span><b>${money(data.final)}</b></div>
+ </div>
+ <div style="text-align:right;padding:15px;font-size:12px">AUTHORISED SIGNATURE</div>
+ <div style="text-align:center;padding:8px;font-size:10px;border-top:1px solid #ddd">THANK YOU · ${esc(s.company)}</div>`;
+}
+function resetBill(){
+ $('billCustomer').value='';$('billDate').value=today();$('billNo').value=db.next++;
+ $('billLot').value='-';$('items').innerHTML='';
+ ['mt','coolie','other','received'].forEach(x=>$(x).value=0);
+ $('previous').value=0;$('mode').value='Cash';addItem();calculate();
+}
+function saveBill(){
+ const d=currentData();
+ if(!d.customer)return alert('Select a customer');
+ if(!d.items.length||!d.items.some(x=>x.name))return alert('Enter vegetable items');
+ if(!d.no)return alert('Enter bill number');
+ if(db.bills.some(b=>b.no===d.no))return alert('This bill number already exists');
+ const bill={
+  id:'B'+Date.now(),customerId:d.customer.id,
+  customerName:d.customer.name,shop:d.customer.shop,
+  no:d.no,date:d.date,lot:d.lot,items:d.items,
+  mt:Number($('mt').value||0),coolie:Number($('coolie').value||0),
+  other:Number($('other').value||0),
+  gross:d.gross,charges:d.charges,total:d.total,
+  previous:d.prev,received:d.received,mode:d.mode,
+  final:d.final
+ };
+ db.bills.push(bill);savedBill=bill;persist();
+ alert('Bill saved successfully');
+}
+function printBill(){if(!$('billCustomer').value)return alert('Select customer');window.print()}
+async function shareBill(){
+ const d=currentData();
+ if(!d.customer)return alert('Select customer');
+ const s=db.settings;
+ const lines=[
+  s.company,s.subtitle,s.address,
+  'BILL ID: '+d.no,'DATE: '+d.date,
+  'CUSTOMER: '+d.customer.name,
+  '--------------------------------',
+  ...d.items.map((x,i)=>`${i+1}. ${x.name} | ${x.qty} | ${money(x.rate)} | ${money(x.total)}`),
+  'Gross Total: '+money(d.gross),
+  'MT Bags: '+money(Number($('mt').value||0)),
+  'Veg Coolie: '+money(Number($('coolie').value||0)),
+  'Other Charges: '+money(Number($('other').value||0)),
+  'Total Bill: '+money(d.total),
+  'Previous Balance: '+money(d.prev),
+  'Ledger Balance: '+money(d.ledger),
+  'Received: '+money(d.received),
+  'Final Outstanding: '+money(d.final)
+ ];
+ const text=lines.join('\n');
+ if(navigator.share){
+  try{await navigator.share({title:'SMT Invoice '+d.no,text})}catch(e){}
+ }else{
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+ }
+}
+function renderHistory(){
+ const q=$('hSearch').value.toLowerCase();
+ const a=[...db.bills].reverse().filter(b=>(b.no+' '+b.customerName).toLowerCase().includes(q));
+ $('historyList').innerHTML=a.length?a.map(b=>`
+ <div class="list"><div><b>Bill #${esc(b.no)}</b>
+ <div class="note">${esc(b.customerName)} · ${dateFormat(b.date)}</div>
+ <div class="note">Bill: ${money(b.total)} · Due: ${money(b.final)}</div></div>
+ <div class="actions"><button class="secondary" onclick="viewBill('${b.id}')">View</button>
+ <button class="danger" onclick="deleteBill('${b.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No bills found</div>';
+}
+function viewBill(id){
+ const b=db.bills.find(x=>x.id===id);if(!b)return;
+ const c=db.customers.find(x=>x.id===b.customerId)||{id:b.customerId,name:b.customerName,shop:b.shop};
+ const data={...b,customer:c};
+ renderPreview(data);tab('billing');
+}
+function deleteBill(id){
+ if(!confirm('Delete this bill?'))return;
+ db.bills=db.bills.filter(b=>b.id!==id);persist();
+}
+function saveReceipt(){
+ const id=$('rCustomer').value,amount=Number($('rAmount').value);
+ if(!id||amount<=0)return alert('Select customer and enter amount');
+ db.receipts.push({
+  id:'R'+Date.now(),customerId:id,
+  amount,date:$('rDate').value||today(),
+  mode:$('rMode').value,note:$('rNote').value
+ });
+ $('rAmount').value=0;$('rNote').value='';persist();
+ alert('Receipt saved');
+}
+function renderReceipts(){
+ $('receipts').innerHTML=db.receipts.slice().reverse().map(r=>{
+  const c=db.customers.find(x=>x.id===r.customerId);
+  return `<div class="list"><div><b>${esc(c?.name||'Customer')}</b><div class="note">${dateFormat(r.date)} · ${esc(r.mode)} · ${esc(r.note)}</div></div><b>${money(r.amount)}</b></div>`;
+ }).join('')||'<div class="empty">No receipts</div>';
+}
+function renderDashboard(){
+ $('sCustomers').textContent=db.customers.length;
+ $('sBills').textContent=db.bills.length;
+ $('sSales').textContent=money(db.bills.reduce((s,b)=>s+b.total,0));
+ $('sDue').textContent=money(db.customers.reduce((s,c)=>s+balance(c.id),0));
+ $('recent').innerHTML=db.bills.slice().reverse().slice(0,5).map(b=>`
+ <div class="list"><span><b>${esc(b.customerName)}</b><div class="note">Bill ${esc(b.no)} · ${dateFormat(b.date)}</div></span><b>${money(b.total)}</b></div>`).join('')||'<div class="empty">No bills yet</div>';
+}
+function renderSettings(){
+ const s=db.settings;
+ ['company','subtitle','owner','phone','address','shop'].forEach(k=>$(k).value=s[k]||'');
+}
+function saveSettings(){
+ ['company','subtitle','owner','phone','address','shop'].forEach(k=>db.settings[k]=$(k).value.trim());
+ persist();alert('Company details saved');
+}
+function removeLogo(){db.settings.logo='';persist();alert('Logo removed')}
+$('logoFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>500000){alert('Choose a logo under 500 KB');return}
+ const r=new FileReader();r.onload=()=>{db.settings.logo=r.result;persist();alert('Logo saved')};r.readAsDataURL(f);
+});
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='SMT_Vegetables_Backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d.customers)||!Array.isArray(d.bills))throw Error();
+   if(!confirm('Replace current app data with this backup?'))return;
+   db={...fresh(),...d};persist();renderSettings();alert('Backup restored');
+  }catch(err){alert('Invalid backup file')}
+ };r.readAsText(f);
+}
+function deleteAll(){
+ if(!confirm('Permanently delete all customers, bills and receipts from this browser?'))return;
+ if(!confirm('Are you absolutely sure? Download a backup first if needed.'))return;
+ db=fresh();persist();renderSettings();resetBill();
+}
+function renderAll(){
+ renderCustomers();renderDashboard();renderHistory();renderReceipts();
+ refreshCustomers();
+}
+$('billDate').value=today();$('rDate').value=today();
+$('billNo').value=db.next++;
+renderSettings();renderAll();addItem();calculate();
+</script>
+</body>
+</html>
